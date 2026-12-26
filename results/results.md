@@ -1,6 +1,6 @@
 # Olist 电商数据 SQL 分析结果
 
-生成时间：2026-09-22T15:26:16.087Z
+生成时间：2026-12-26T14:21:36.903Z
 
 ## 数据规模
 
@@ -262,3 +262,14 @@ R/M use quintiles; F uses actual order frequency so ties are not split.
 | top10_gmv | top10_share_pct | sellers |
 | --- | --- | --- |
 | 2023089.1 | 12.85 | 3053 |
+
+### q13_delivery_vs_eta
+
+配送超过 21 天与晚于预计日分别判断。占比以全体有效配对为基准，末三列只计签收时及之后答评的订单。
+
+| over_21d | eta_status | orders | bad_reviews | order_share_pct | bad_share_pct | bad_rate_pct | post_orders | post_bad | post_bad_rate_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | on_time | 82618 | 7234 | 86.21 | 58.93 | 8.76 | 82493 | 7218 | 8.75 |
+| 0 | late | 897 | 336 | 0.94 | 2.74 | 37.46 | 573 | 82 | 14.31 |
+| 1 | on_time | 6830 | 1059 | 7.13 | 8.63 | 15.51 | 6775 | 1044 | 15.41 |
+| 1 | late | 5485 | 3647 | 5.72 | 29.71 | 66.49 | 1335 | 289 | 21.65 |

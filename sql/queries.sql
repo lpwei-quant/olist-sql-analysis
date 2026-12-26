@@ -156,16 +156,6 @@ ORDER BY users DESC
 
 -- @query: q09_delivery_vs_review
 -- 配送时长与差评率的关系
-WITH d AS (
-  SELECT o.order_id,
-         julianday(o.order_delivered_customer_date) - julianday(o.order_purchase_timestamp) AS days,
-         r.review_score
-  FROM orders o
-  JOIN latest_reviews r ON r.order_id = o.order_id
-  WHERE o.order_delivered_customer_date IS NOT NULL
-    AND julianday(o.order_delivered_customer_date) >= julianday(o.order_purchase_timestamp)
-    AND r.review_score BETWEEN 1 AND 5
-)
 SELECT CASE
          WHEN days <= 7 THEN '0-7天'
          WHEN days <= 14 THEN '(7,14]天'
@@ -176,7 +166,7 @@ SELECT CASE
        ROUND(AVG(days), 1) AS avg_days,
        ROUND(AVG(review_score), 2) AS avg_score,
        ROUND(100.0 * SUM(CASE WHEN review_score <= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS bad_review_pct
-FROM d
+FROM reviewed_deliveries
 GROUP BY 1
 ORDER BY MIN(days);
 
@@ -216,3 +206,23 @@ SELECT ROUND(SUM(CASE WHEN rn <= 10 THEN gmv ELSE 0 END), 2) AS top10_gmv,
        ROUND(100.0 * SUM(CASE WHEN rn <= 10 THEN gmv ELSE 0 END) / MAX(total_gmv), 2) AS top10_share_pct,
        COUNT(*) AS sellers
 FROM ranked;
+
+-- @query: q13_delivery_vs_eta
+-- 配送超过 21 天与晚于预计日分别判断。占比以全体有效配对为基准，末三列只计签收时及之后答评的订单。
+WITH segments AS (
+  SELECT days > 21 AS over_21d, eta_status,
+         COUNT(*) AS orders,
+         SUM(review_score <= 2) AS bad_reviews,
+         SUM(answered_after_delivery) AS post_orders,
+         SUM(answered_after_delivery AND review_score <= 2) AS post_bad
+  FROM reviewed_deliveries
+  GROUP BY 1, 2
+)
+SELECT over_21d, eta_status, orders, bad_reviews,
+       ROUND(100.0 * orders / SUM(orders) OVER (), 2) AS order_share_pct,
+       ROUND(100.0 * bad_reviews / NULLIF(SUM(bad_reviews) OVER (), 0), 2) AS bad_share_pct,
+       ROUND(100.0 * bad_reviews / orders, 2) AS bad_rate_pct,
+       post_orders, post_bad,
+       ROUND(100.0 * post_bad / NULLIF(post_orders, 0), 2) AS post_bad_rate_pct
+FROM segments
+ORDER BY over_21d, eta_status DESC;

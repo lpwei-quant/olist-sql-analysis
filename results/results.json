@@ -964,5 +964,55 @@
       "top10_share_pct": 12.85,
       "sellers": 3053
     }
+  ],
+  "q13_delivery_vs_eta": [
+    {
+      "over_21d": 0,
+      "eta_status": "on_time",
+      "orders": 82618,
+      "bad_reviews": 7234,
+      "order_share_pct": 86.21,
+      "bad_share_pct": 58.93,
+      "bad_rate_pct": 8.76,
+      "post_orders": 82493,
+      "post_bad": 7218,
+      "post_bad_rate_pct": 8.75
+    },
+    {
+      "over_21d": 0,
+      "eta_status": "late",
+      "orders": 897,
+      "bad_reviews": 336,
+      "order_share_pct": 0.94,
+      "bad_share_pct": 2.74,
+      "bad_rate_pct": 37.46,
+      "post_orders": 573,
+      "post_bad": 82,
+      "post_bad_rate_pct": 14.31
+    },
+    {
+      "over_21d": 1,
+      "eta_status": "on_time",
+      "orders": 6830,
+      "bad_reviews": 1059,
+      "order_share_pct": 7.13,
+      "bad_share_pct": 8.63,
+      "bad_rate_pct": 15.51,
+      "post_orders": 6775,
+      "post_bad": 1044,
+      "post_bad_rate_pct": 15.41
+    },
+    {
+      "over_21d": 1,
+      "eta_status": "late",
+      "orders": 5485,
+      "bad_reviews": 3647,
+      "order_share_pct": 5.72,
+      "bad_share_pct": 29.71,
+      "bad_rate_pct": 66.49,
+      "post_orders": 1335,
+      "post_bad": 289,
+      "post_bad_rate_pct": 21.65
+    }
   ]
 }

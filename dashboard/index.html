@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Olist 电商经营看板</title>
 <style>
-  :root { --ink:#1d2333; --muted:#8a93a5; --line:#e6e9ef; --bg:#f5f7fb; }
+  :root { --ink:#1d2333; --muted:#536176; --line:#e6e9ef; --bg:#f5f7fb; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; }
@@ -15,7 +16,11 @@
   .kpi-value { font-size:24px; font-weight:700; margin:4px 0 2px; }
   .kpi-sub { font-size:12px; color:var(--muted); }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .card { min-width:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .scroll { overflow-x:auto; }
+  .eta { min-width:740px; margin:4px 0 12px; font-variant-numeric:tabular-nums; }
+  .eta .priority { background:#fff3e8; color:#97350c; font-weight:600; }
+  .card .finding { margin:0 0 8px; font-size:17px; }
   .card h2 { font-size:14px; margin:0 0 2px; }
   .card p { font-size:12px; color:var(--muted); margin:0 0 10px; line-height:1.6; }
   .full { grid-column:1 / -1; }
@@ -27,16 +32,45 @@
 </style></head>
 <body><div class="wrap">
   <h1>Olist 巴西电商经营看板</h1>
-  <div class="sub">数据：99,441 笔订单 · 112,650 条明细 · 96,096 位客户 · 2016-09 至 2018-08 ｜ 数据源：Olist 公开数据集 ｜ 查询：SQLite（JOIN / CTE / 窗口函数）</div>
+  <div class="sub">Olist 公开数据集　2016-09 至 2018-10　99,441 笔订单，96,096 位客户。月度趋势截至 2018-08。</div>
 
   <div class="kpis">
     <div class="kpi"><div class="kpi-label">含运费 GMV（BRL，趋势窗口）</div><div class="kpi-value">15.74M</div><div class="kpi-sub">2016-09 至 2018-08</div></div>
-    <div class="kpi"><div class="kpi-label">订单签收率</div><div class="kpi-value">97.02%</div><div class="kpi-sub">下单 → 签收漏斗</div></div>
+    <div class="kpi"><div class="kpi-label">签收时间戳覆盖率</div><div class="kpi-value">97.02%</div><div class="kpi-sub">分母为全量订单</div></div>
     <div class="kpi"><div class="kpi-label">全期重复下单率</div><div class="kpi-value">3.12%</div><div class="kpi-sub">2,997 / 96,096 位客户</div></div>
-    <div class="kpi"><div class="kpi-label">21 天以上订单差评率</div><div class="kpi-value">38.21%</div><div class="kpi-sub">已按订单去重；仅描述相关性</div></div>
+    <div class="kpi"><div class="kpi-label">配送超过 21 天的差评率</div><div class="kpi-value">38.21%</div><div class="kpi-sub">每单保留最新答复的评价</div></div>
   </div>
 
   <div class="grid">
+    <div class="card full">
+      <h2 class="finding">配送超过 21 天且超期的订单占 5.72%，集中了 29.71% 的差评</h2>
+      <p>共 95,830 笔有有效评价和签收记录的订单。按实际签收日是否晚于预计日分组，1 至 2 分计为差评。</p>
+      <div class="scroll"><table class="tbl eta">
+    <thead><tr><th>配送分组</th><th>订单</th><th>订单占比</th><th>差评</th><th>差评占比</th>
+    <th>组内差评率</th><th>签收后答评</th><th>签收后差评率</th></tr></thead>
+    <tbody><tr>
+    <td>21 天内，未超期</td>
+    <td>82,618</td><td>86.21%</td>
+    <td>7,234</td><td>58.93%</td>
+    <td>8.76%</td><td>82,493</td><td>8.75%</td>
+  </tr><tr>
+    <td>21 天内，晚于预计日</td>
+    <td>897</td><td>0.94%</td>
+    <td>336</td><td>2.74%</td>
+    <td>37.46%</td><td>573</td><td>14.31%</td>
+  </tr><tr>
+    <td>超过 21 天，未超期</td>
+    <td>6,830</td><td>7.13%</td>
+    <td>1,059</td><td>8.63%</td>
+    <td>15.51%</td><td>6,775</td><td>15.41%</td>
+  </tr><tr class="priority">
+    <td>超过 21 天，晚于预计日</td>
+    <td>5,485</td><td>5.72%</td>
+    <td>3,647</td><td>29.71%</td>
+    <td>66.49%</td><td>1,335</td><td>21.65%</td>
+  </tr></tbody></table></div>
+      <p>差评占比以全部差评为分母，组内差评率以该组订单为分母。末两列仅保留签收时或之后答复的评价。样本构成发生变化，不能将差异解释为延迟的因果效应。</p>
+    </div>
     <div class="card full">
       <h2>月度 GMV 趋势</h2>
       <p>金额单位 BRL（巴西雷亚尔）；商品价格加运费，剔除取消/不可用订单。末端稀疏月份不用于趋势判断；不能据峰值断言促销效果。</p>

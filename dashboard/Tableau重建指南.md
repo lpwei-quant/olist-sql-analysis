@@ -8,13 +8,14 @@
 | --- | --- | --- |
 | monthly_gmv.csv | 23 | month 为有序月份，gmv 为 BRL，折线图 |
 | delivery_review.csv | 4 | bucket、orders、bad_review_pct，柱图，保持配送时间顺序 |
+| delivery_eta.csv | 4 | 按 over_21d、eta_status 分组，并列比较 order_share_pct 和 bad_share_pct。分组汇总时用 SUM(bad_reviews)/SUM(orders) 重算差评率 |
 | funnel.csv | 4 | stage、orders，按 step_order 排序，时间戳覆盖描述 |
 | category_gmv.csv | 10 | category、gmv，降序横条图 |
 | state_gmv.csv | 10 | state、gmv，降序横条图 |
 | cohort_return.csv | 22 | cohort_month、return_rate_pct，固定次月回流 |
 | kpi_summary.csv | 1 | 四张指标卡：total_gmv、delivered_rate_pct、repeat_rate_pct、late_delivery_bad_review_pct |
 
-七个 CSV 应作为独立数据源使用；不要把不同粒度的汇总表横向 JOIN 成明细表。先分别建工作表，再加入 Dashboard。
+八个 CSV 应作为独立数据源使用。先分别建工作表，再加入 Dashboard，避免不同粒度的汇总表直接 JOIN。
 
 数据口径：GMV 为商品价+运费，排除取消/不可用订单；月度图与 KPI 金额仅展示 2018-09 以前。重复下单使用所有订单状态；配送评价每单只留最新答复；cohort 为首单之后下一自然月，末 cohort 为 2018-07。
 

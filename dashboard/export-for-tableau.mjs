@@ -11,6 +11,7 @@ const monthly = q.q05_monthly_gmv_cum.filter(r => r.ym < '2018-09');
 const tables = {
  monthly_gmv: monthly.map(r => ({month:r.ym, gmv:r.gmv})),
  delivery_review: q.q09_delivery_vs_review.map(r => ({...r, bucket:r.delivery_bucket})),
+ delivery_eta: q.q13_delivery_vs_eta,
  category_gmv:q.q10_category_share,
  state_gmv:q.q01_state_gmv,
  funnel:['placed','approved','shipped','delivered'].map((k,i)=>({step_order:i+1,stage:['下单','支付通过','已发货','已签收'][i],orders:f[k]})),

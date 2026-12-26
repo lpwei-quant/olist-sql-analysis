@@ -99,3 +99,20 @@ SELECT * FROM (
   ) AS review_rank
   FROM order_reviews
 ) WHERE review_rank = 1;
+
+-- q09 and q13 must use exactly the same reviewed orders. Compare the
+-- promised *date* at calendar-day precision, but elapsed time in full days.
+CREATE VIEW reviewed_deliveries AS
+SELECT o.order_id,
+       julianday(o.order_delivered_customer_date) - julianday(o.order_purchase_timestamp) AS days,
+       r.review_score,
+       CASE
+         WHEN date(o.order_estimated_delivery_date) IS NULL THEN 'unknown'
+         WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date) THEN 'late'
+         ELSE 'on_time'
+       END AS eta_status,
+       COALESCE(julianday(r.review_answer_timestamp) >= julianday(o.order_delivered_customer_date), 0)
+         AS answered_after_delivery
+FROM orders o JOIN latest_reviews r USING (order_id)
+WHERE julianday(o.order_delivered_customer_date) >= julianday(o.order_purchase_timestamp)
+  AND r.review_score BETWEEN 1 AND 5;
