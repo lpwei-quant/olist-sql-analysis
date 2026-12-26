@@ -45,6 +45,29 @@ class AnalysisChecks(unittest.TestCase):
         n = self.db.execute('SELECT COUNT(*) FROM order_items i LEFT JOIN products p USING(product_id) LEFT JOIN sellers s USING(seller_id) WHERE p.product_id IS NULL OR s.seller_id IS NULL').fetchone()[0]
         self.assertEqual(n, 0)
 
+    def test_category_denominator_includes_categories_outside_top_ten(self):
+        valid = {r['order_id'] for r in self.orders if r['order_status'] not in ('canceled', 'unavailable')}
+        names = {r['product_category_name']: r['product_category_name_english']
+                 for r in read('product_category_name_translation.csv')}
+        products = {r['product_id']: r['product_category_name'] or 'unknown'
+                    for r in read('olist_products_dataset.csv')}
+        amounts = defaultdict(Decimal)
+        for item in self.items:
+            if item['order_id'] in valid:
+                category = products[item['product_id']]
+                amounts[names.get(category, category)] += Decimal(item['price']) + Decimal(item['freight_value'])
+        denominator = sum(amounts.values())
+        top = sorted(amounts, key=amounts.get, reverse=True)[:10]
+        self.assertLess(sum(amounts[k] for k in top), denominator)
+        sql = (ROOT / 'sql/queries.sql').read_text(encoding='utf-8')
+        query = sql.split('-- @query: q10_category_share', 1)[1].split('-- @query:', 1)[0]
+        computed = self.db.execute(query).fetchall()
+        self.assertEqual(top, [r[0] for r in computed])
+        expected = [(k, float(amounts[k]), float(round(100 * amounts[k] / denominator, 2))) for k in top]
+        self.assertEqual(computed, expected)
+        self.assertEqual(computed, [(r['category'], r['gmv'], r['gmv_share_pct'])
+                                    for r in self.result['q10_category_share']])
+
     def test_delivery_counts_and_rates_against_csv(self):
         latest = {}
         for i, r in enumerate(self.reviews):

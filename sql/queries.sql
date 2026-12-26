@@ -182,7 +182,7 @@ WITH p AS (
 )
 SELECT category,
        ROUND(SUM(v), 2) AS gmv,
-       ROUND(100.0 * SUM(v) / (SELECT SUM(v) FROM p), 2) AS gmv_share_pct
+       ROUND(100.0 * SUM(v) / SUM(SUM(v)) OVER (), 2) AS gmv_share_pct
 FROM p
 GROUP BY 1
 ORDER BY gmv DESC

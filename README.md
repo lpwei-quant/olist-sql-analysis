@@ -41,6 +41,6 @@ node dashboard/export-for-tableau.mjs
 python verify.py
 ```
 
-使用 Node.js 24 的内置 SQLite 和 Python 3.11+ 标准库。构建器校验输入文件、CSV 列及查询执行结果。[7 项测试](verify.py) 从原始 CSV 独立重算金额、订单去重、配送分组和次月回流等结果，并覆盖预计日当天签收、21 天边界及缺失预计日。替换数据时，需另行同步 [报告源码](report/report.tex)，在 report 目录运行 `xelatex -jobname=Olist电商数据分析报告 report.tex`。
+使用 Node.js 24 的内置 SQLite 和 Python 3.11+ 标准库。构建器校验输入文件、CSV 列及查询执行结果。[8 项测试](verify.py) 从原始 CSV 独立重算品类占比、金额、订单去重、配送分组和次月回流等结果，并覆盖预计日当天签收、21 天边界及缺失预计日。替换数据时，需另行同步 [报告源码](report/report.tex)，在 report 目录运行 `xelatex -jobname=Olist电商数据分析报告 report.tex`。
 
 <sub>使用 AI 编程工具辅助开发，指标口径设计、结果核验与结论由本人负责。</sub>
